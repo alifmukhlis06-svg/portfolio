@@ -1,8 +1,14 @@
 import { notFound } from 'next/navigation';
 import Link from 'next/link';
-import { ArrowLeft, ArrowRight, ArrowUpRight, Github, Maximize2 } from 'lucide-react';
+import { Activity, ArrowLeft, ArrowRight, ArrowUpRight, Bell, Boxes, ChartNoAxesCombined, Database, GitBranch, Github, Layers, Maximize2, Server, ShieldCheck, Terminal } from 'lucide-react';
 import { projects, type Project } from '@/content/projects';
 import { assetPath } from '@/lib/asset-path';
+
+const kubePilotTechIcons = {
+  Kubernetes: Boxes, 'Docker Desktop': Boxes, Terraform: Layers, Helm: Layers, Kustomize: Layers,
+  'GitHub Actions': GitBranch, Prometheus: Activity, Grafana: ChartNoAxesCombined,
+  Loki: Database, Alloy: Database, Alertmanager: Bell, Nginx: Server, Trivy: ShieldCheck, PowerShell: Terminal,
+};
 
 export function generateStaticParams() {
   return projects.map(project => ({ slug: project.slug }));
@@ -57,8 +63,17 @@ export default async function Detail({ params }: { params: Promise<{ slug: strin
       {hasLinks && (
         <div className="detail-links">
           {project.website && <a className="pill-link filled" href={project.website} target="_blank" rel="noopener noreferrer">Visit website <ArrowUpRight size={15} /></a>}
-          {project.github && <a className="pill-link" href={project.github} target="_blank" rel="noopener noreferrer"><Github size={15} /> View source <ArrowUpRight size={15} /></a>}
+          {project.github && <a className="pill-link" href={project.github} target="_blank" rel="noopener noreferrer"><Github size={15} /> {project.repositoryPrivate ? 'Private repository (access required)' : 'View source'} <ArrowUpRight size={15} /></a>}
         </div>
+      )}
+
+      {project.metrics && (
+        <section className="project-metrics" aria-label="Verified KubePilot results">
+          <span className="eyebrow">VERIFIED LOCAL RESULTS</span>
+          <div className="project-metrics-grid">{project.metrics.map(metric => (
+            <div key={metric.label}><strong>{metric.value}</strong><span>{metric.label}</span></div>
+          ))}</div>
+        </section>
       )}
 
       {project.gallery && !project.galleryAfterDetails ? (
@@ -93,7 +108,10 @@ export default async function Detail({ params }: { params: Promise<{ slug: strin
             </div>
           )}
           <span className="eyebrow">TECHNOLOGY</span>
-          <div className="tags">{project.stack.map(item => <span key={item}>{item}</span>)}</div>
+          <div className="tags">{project.stack.map(item => {
+            const Icon = project.slug === 'kubepilot' ? kubePilotTechIcons[item as keyof typeof kubePilotTechIcons] : undefined;
+            return <span key={item} className={Icon ? 'technology-tag' : undefined}>{Icon && <Icon size={15} strokeWidth={1.8} aria-hidden="true" />}{item}</span>;
+          })}</div>
           {project.sources.length > 0 && (
             <>
               <span className="eyebrow sources-label">VERIFIED REFERENCES</span>

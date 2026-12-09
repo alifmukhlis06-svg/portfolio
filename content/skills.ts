@@ -10,8 +10,17 @@ type SkillGroup = {
 export const skills: SkillGroup[] = [
   {
     number: '01', title: 'Cloud & DevOps', icon: 'cloud',
-    description: 'Deployment, containerization, source control, and private networking used across verified projects.',
+    description: 'Application deployment and a measured local Kubernetes engineering lab; no production cloud-cluster operation is claimed.',
     items: [
+      { name: 'Kubernetes', kind: 'Local orchestration lab' },
+      { name: 'Terraform', kind: 'Scoped Kubernetes IaC demo' },
+      { name: 'Kustomize', kind: 'Manifest composition' },
+      { name: 'Helm', kind: 'Monitoring deployment' },
+      { name: 'GitHub Actions', kind: 'Hosted CI validation' },
+      { name: 'Prometheus', kind: 'Local metrics' },
+      { name: 'Grafana', kind: 'Local dashboards' },
+      { name: 'Loki & Alloy', kind: 'Local log collection' },
+      { name: 'Alertmanager', kind: 'Internal notifications' },
       { name: 'Vercel', kind: 'Deployment platform', icon: '/icons/vercel.svg' },
       { name: 'Supabase', kind: 'Backend platform', icon: '/icons/supabase.svg' },
       { name: 'Supabase Storage', kind: 'Object storage' },
@@ -20,6 +29,7 @@ export const skills: SkillGroup[] = [
       { name: 'GitHub', kind: 'Repository hosting', icon: '/icons/github.svg' }, { name: 'Tailscale' },
     ],
     evidence: [
+      { label: 'KubePilot local Kubernetes lab', href: '/projects/kubepilot' },
       { label: 'InternPilih deployment', href: 'https://internpilih.vercel.app/' },
       { label: 'CampusVoice infrastructure', href: '/projects/campusvoice' },
     ],
@@ -47,6 +57,7 @@ export const skills: SkillGroup[] = [
       { name: 'RJ45 crimping' }, { name: 'Cable testing' }, { name: 'Tailscale' },
       { name: 'Cisco Packet Tracer', kind: 'Network simulation', icon: '/icons/cisco.svg' },
       { name: 'OWASP ZAP', kind: 'Security testing' }, { name: 'DVWA', kind: 'Controlled lab' },
+      { name: 'Trivy', kind: 'Lab image and manifest scanning' },
     ],
     evidence: [
       { label: 'GITC — Enterprise Network Architecture & Design', href: '/projects/gitc-enterprise-network-design' },

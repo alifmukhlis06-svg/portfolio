@@ -53,9 +53,109 @@ export type Project = {
   gallery?: ProjectGalleryImage[];
   galleryAfterDetails?: boolean;
   sections?: ProjectSection[];
+  metrics?: { value: string; label: string }[];
+  repositoryPrivate?: boolean;
 };
 
 const projectCatalog: Project[] = [
+  {
+    slug: 'kubepilot',
+    name: 'KubePilot',
+    category: 'FEATURED / CLOUD ENGINEERING & DEVOPS',
+    summary: 'A measured Kubernetes engineering lab for orchestration, automation, observability, and recovery.',
+    description: 'KubePilot is a local Docker Desktop Kubernetes engineering lab. I built an internal Nginx service and used bounded tests to explore how declarative delivery, horizontal scaling, health checks, storage, monitoring, and recovery behave. Terraform and a hosted GitHub Actions workflow provide separate, scoped automation demonstrations. The project does not provision production cloud infrastructure.',
+    timeline: 'Completed December 2026',
+    status: 'Completed local engineering lab · 18 phases · private repository',
+    stack: ['Kubernetes', 'Docker Desktop', 'Terraform', 'Helm', 'Kustomize', 'GitHub Actions', 'Prometheus', 'Grafana', 'Loki', 'Alloy', 'Alertmanager', 'Nginx', 'Trivy', 'PowerShell'],
+    features: [
+      'Two-replica Nginx Deployment behind an internal ClusterIP Service, with CoreDNS discovery and CPU-based HPA from two to four replicas.',
+      'Readiness and liveness probes, rolling updates, rollback and measured recovery under controlled local failures.',
+      'Context-guarded Terraform module with reviewed apply, update, idempotency and scoped destroy; it managed only a separate demo namespace.',
+      'Hardened non-root, read-only workloads, scoped RBAC and NetworkPolicies, image scanning and repository secret checks.',
+      'Hosted GitHub Actions validation, security checks and an isolated kind integration test with automatic cleanup.',
+      'Prometheus metrics and alert rules, Grafana dashboards, Loki logs collected by Alloy, and Alertmanager notifications to an internal webhook.',
+      'Six-hour UTC backup CronJob, seven retained checksum-verified snapshots and an isolated restore test for a small demo file.',
+    ],
+    metrics: [
+      { value: '485.18', label: 'Peak requests/second in a bounded local test' },
+      { value: '3,200 / 3,200', label: 'Successful benchmark requests' },
+      { value: '46s', label: 'Fastest recorded HPA scale-up' },
+      { value: '5.36s', label: 'Automatic container recovery in a simulated failure' },
+      { value: '20 / 20', label: 'Healthy Prometheus targets at final regression' },
+      { value: '5', label: 'Provisioned Grafana dashboards' },
+      { value: '7', label: 'Retained, checksum-verified backup snapshots' },
+      { value: '11s', label: 'Isolated restore of a 105-byte demo file' },
+      { value: 'Passed', label: 'Hosted GitHub Actions validation, security and kind checks' },
+    ],
+    github: 'https://github.com/alifmukhlis06-svg/KubePilot',
+    repositoryPrivate: true,
+    image: '/projects/kubepilot/prometheus.png',
+    imageLabel: 'Actual local Prometheus target-health view captured during KubePilot testing',
+    cover: {
+      theme: 'navy', frame: 'window', title: 'KubePilot',
+      subtitle: 'Kubernetes Engineering Lab',
+      tagline: 'Automate. Observe. Recover.',
+      screenshot: '/projects/kubepilot/prometheus.png',
+      screenshotAlt: 'Actual local Prometheus target-health screen from KubePilot',
+      screenshotWidth: 1280, screenshotHeight: 850,
+    },
+    previewLabel: 'LOCAL KUBERNETES ENGINEERING LAB',
+    previewBadge: 'FEATURED CLOUD & DEVOPS PROJECT',
+    note: 'All measurements come from controlled local tests documented at final KubePilot commit 94d081a. The 485.18 requests/second result includes local port-forward overhead; recovery tests recorded transient request failures. Both Kubernetes nodes and the source/backup local-path volumes share one workstation, so these results do not establish production capacity, zero downtime, physical redundancy or off-host disaster recovery. The repository requires authorized GitHub access.',
+    sources: [],
+    featured: true,
+    overviewTitle: 'A local lab built to measure infrastructure behavior.',
+    galleryTitle: 'Actual infrastructure captures.',
+    galleryIntro: 'Captured from the local lab at different test phases. The Prometheus image shows a subset of targets from an earlier capture; the final 20/20 count comes from the later recorded regression.',
+    gallery: [
+      { src: '/projects/kubepilot/prometheus.png', alt: 'Actual Prometheus target-health screen showing healthy kubelet and cAdvisor scrape pools in the local KubePilot cluster', caption: 'Prometheus target health — historical local capture', width: 1280, height: 850 },
+      { src: '/projects/kubepilot/nginx.png', alt: 'Nginx response served from the local KubePilot Kubernetes service', caption: 'Nginx response — actual local ClusterIP service reached through localhost port forwarding', width: 1280, height: 850 },
+      { src: '/projects/kubepilot/alerts-firing.png', alt: 'Prometheus alert screen during a KubePilot simulated incident calibration', caption: 'Alert evaluation — simulated incident calibration capture', width: 1440, height: 1100 },
+      { src: '/projects/kubepilot/notifications.png', alt: 'Internal KubePilot webhook history showing firing and resolved simulated alerts', caption: 'Alertmanager delivery — actual firing and resolved internal webhook history from a bounded simulation', width: 1600, height: 1350 },
+    ],
+    sections: [
+      {
+        eyebrow: 'OBJECTIVES & ARCHITECTURE', title: 'Isolate the service, then observe the whole cluster.',
+        items: [
+          'The local operator deploys Kustomize manifests to Docker Desktop Kubernetes. An internal ClusterIP Service routes traffic to two Nginx pods; the Metrics Server supplies CPU data to an HPA that can increase the Deployment to four replicas.',
+          'Separate namespaces host Prometheus and Grafana monitoring, plus Alloy and Loki log collection. Exporters and an internal HTTP probe provide workload, node and availability signals; Alertmanager routes local test notifications to an internal receiver.',
+          'A StatefulSet and local-path PVC hold the demo file. A separate PVC holds scheduled backup snapshots. Localhost-only port forwarding exposes selected interfaces during tests; the cluster was not deployed to a cloud provider.',
+        ],
+      },
+      {
+        eyebrow: 'ORCHESTRATION & RESILIENCE', title: 'Measure scaling and recovery instead of assuming them.',
+        items: [
+          'CPU-based HPA scaled two to four ready replicas in 46 seconds in the fastest recorded run. Readiness and liveness probes removed unhealthy endpoints and restarted a failed process.',
+          'A controlled process-exit simulation recovered its container in 5.36 seconds. Earlier replacement, restart, update and rollback tests recorded brief HTTP failures, so the project makes no zero-downtime claim.',
+          'Three bounded benchmark cases completed 3,200 requests successfully; the five-concurrency case reached 485.18 requests/second through local port forwarding.',
+        ],
+      },
+      {
+        eyebrow: 'INFRASTRUCTURE AS CODE & DELIVERY', title: 'Automate with explicit ownership boundaries.',
+        items: [
+          'Terraform was restricted to the docker-desktop context and a dedicated kubepilot-terraform namespace. The recorded lifecycle applied five resources, updated two in place, produced a no-change plan, and destroyed only its own resources.',
+          'GitHub Actions ran manifest and chart validation, secret and image security checks, and a disposable kind integration test. The hosted Phase 18 run passed validation, security, HTTP smoke and cleanup on the private repository.',
+          'Kustomize composes the application manifests; Helm packages the monitoring stack. Neither Terraform nor hosted CI provisions a production cloud cluster.',
+        ],
+      },
+      {
+        eyebrow: 'SECURITY & OBSERVABILITY', title: 'Add controls, metrics, logs and incident evidence.',
+        items: [
+          'Workloads use non-root, read-only containers, dropped capabilities, tokenless service accounts, namespace-scoped NetworkPolicies and tested RBAC denials. Trivy and secret scanning gate the application; documented monitoring and Docker Desktop dependency findings remain.',
+          'The final local regression recorded 20 healthy Prometheus targets and five Grafana dashboards. Loki returned real Nginx and Prometheus log streams collected by Alloy; Alertmanager delivered firing and resolved simulated alerts to an internal webhook.',
+          'The local Metrics Server uses a documented kubelet TLS exception for Docker Desktop. Notification history is ephemeral and no external paging destination is configured.',
+        ],
+      },
+      {
+        eyebrow: 'BACKUPS, CHALLENGES & OUTCOMES', title: 'Prove the recovery path and document its limit.',
+        items: [
+          'A six-hour UTC CronJob writes checksummed copies of the demo file to a separate local PVC. Seven retained snapshots all passed checksum checks. A restore into an isolated PVC completed in 11 seconds for the 105-byte file, leaving the source checksum unchanged.',
+          'Local kubelet certificates lacked the required trust properties for Metrics Server; a Docker Desktop-only overlay enabled HPA testing while keeping the exception explicit. Terraform initially hit a Pod Security defaulting issue; an explicit non-root container context allowed its scoped lifecycle to pass.',
+          'A simulated failed backup Job produced firing and resolved local alerts. The source and backup volumes share one node, so off-host disaster recovery remains untested.',
+        ],
+      },
+    ],
+  },
   {
     slug: 'internpilih',
     name: 'InternPilih',
@@ -984,6 +1084,7 @@ const projectCatalog: Project[] = [
 ];
 
 const projectPriority = [
+  'kubepilot',
   'gitc-enterprise-network-design',
   'internpilih',
   'campusvoice',
