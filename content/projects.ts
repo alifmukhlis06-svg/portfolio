@@ -1084,9 +1084,9 @@ const projectCatalog: Project[] = [
 ];
 
 const projectPriority = [
+  'internpilih',
   'kubepilot',
   'gitc-enterprise-network-design',
-  'internpilih',
   'campusvoice',
   'smart-bathtub-safety-monitoring',
   'dvwa-vulnerability-assessment',
